@@ -1,0 +1,45 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Loading the video list",
+  "hero.disabled": "Off. Omarchy shows the ASCII screensaver.",
+  "hero.empty": "No video is on disk. Omarchy shows the ASCII screensaver.",
+  "hero.ready": {
+    "one": "%1 video on disk · %2 GB",
+    "other": "%1 videos on disk · %2 GB"
+  },
+  "hero.downloading": "Downloading %1 · %2%",
+  "hero.queued": {
+    "one": "%1 video in the queue",
+    "other": "%1 videos in the queue"
+  },
+  "enable.on": "Aerial starts when the computer is idle. Click to use the Omarchy ASCII screensaver.",
+  "enable.off": "The Omarchy ASCII screensaver starts when the computer is idle. Click to use Aerial.",
+  "section.quality": "QUALITY",
+  "section.videos": "VIDEOS",
+  "quality.4k": "Each video is approximately 600 MB. The image is sharp on a 4K screen.",
+  "quality.1080p": "Each video is approximately 300 MB. The image is soft on a 4K screen.",
+  "quality.changed": "When you click Apply, Aerial downloads all picked videos again in this quality.",
+  "filter.All": "All",
+  "filter.Landscapes": "Landscapes",
+  "filter.Cities": "Cities",
+  "filter.Space": "Space",
+  "filter.Underwater": "Underwater",
+  "filter.Installed": "Installed",
+  "videos.picked": {
+    "one": "%1 picked",
+    "other": "%1 picked"
+  },
+  "state.onDisk": "On disk",
+  "state.downloading": "Downloading %1%",
+  "state.queued": "In the queue",
+  "state.toDownload": "Downloads when you click Apply",
+  "state.toRemove": "Deleted when you click Apply",
+  "action.apply": "Apply",
+  "action.applySummary": "Videos to download: %1. Videos to delete: %2.",
+  "action.revert": "Revert",
+  "action.preview": "Preview",
+  "action.prune": "Delete all",
+  "action.pruneSure": "Confirm",
+  "action.pruneConfirm": "Click again to stop the download and delete %1 GB of videos.",
+  "hint.keys": "Enter: pick · e: on or off · a: apply · u: revert · p: preview"
+}

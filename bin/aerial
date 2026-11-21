@@ -1,0 +1,352 @@
+#!/bin/bash
+
+# The command that the Aerial plugin uses. You can also use it in a terminal.
+#
+#   aerial status                        Show the picked videos.
+#   aerial state                         Write the full state as JSON. The plugin reads this output.
+#   aerial apply <4k|1080p> [shot...]    Save the quality and the picks. Then start a download in the background.
+#   aerial sync                          Download the picked videos that are not on disk. Delete the videos that are not picked.
+#   aerial prune                         Stop the download. Remove all picks. Delete all videos.
+#   aerial enable                        Use Aerial as the idle screensaver.
+#   aerial disable                       Use the Omarchy ASCII screensaver as the idle screensaver.
+#   aerial launch                        Start Aerial if it is enabled. The plugin runs this command when the computer is idle.
+#   aerial preview                       Start Aerial now. This command also works when Aerial is disabled.
+#   aerial play                          Start the screensaver that is enabled. The Omarchy menu uses this command.
+
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
+CA="$ROOT/certs/apple-root-ca.pem"
+MANIFEST_URL="https://sylvan.apple.com/Aerials/resources-16.tar"
+MANIFEST_MAX_AGE_DAYS=30
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy-aerial"
+SELECTION="$CONFIG_DIR/selection"
+QUALITY_FILE="$CONFIG_DIR/quality"
+ENABLED="$CONFIG_DIR/enabled"
+# `aerial enable` writes this file when it sets the Omarchy screensaver-off flag.
+# `aerial disable` clears the flag only when this file exists.
+OWNS_OFF_FLAG="$CONFIG_DIR/owns-screensaver-off"
+SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
+VIDEO_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-aerial/videos"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-aerial"
+MANIFEST="$CACHE_DIR/entries.json"
+# For each video: the name, and the places that the video shows.
+# Each place has the second at which it starts. The screensaver shows the place in the bottom-right corner.
+POI="$CACHE_DIR/poi.json"
+STRINGS_IN_TAR="TVIdleScreenStrings.bundle/en.lproj/Localizable.nocache.strings"
+PROGRESS="$CACHE_DIR/progress.json"
+LOCK="$CACHE_DIR/sync.lock"
+SYNC_PID="$CACHE_DIR/sync.pid"
+GLYPH="󱄄"
+
+# The picks before the first Apply: landscapes and cities.
+DEFAULT_SHOTS=(
+  GL_G004_C010      # Greenland
+  I003_C008         # Iceland
+  Y011_C001_0305    # Yosemite
+  P001_C005_11059D  # Patagonia
+  H004_C009         # Hawaii
+  N008_C009         # New York
+  DB_D011_C010      # Dubai
+  HK_H004_C010      # Hong Kong
+)
+
+notify() {
+  omarchy-notification-send -g "$GLYPH" "$@" 2>/dev/null || true
+}
+
+quality() {
+  local q
+  q=$(cat "$QUALITY_FILE" 2>/dev/null || true)
+  [[ $q == 1080p ]] && echo 1080p || echo 4k
+}
+
+url_key() {
+  [[ $1 == 1080p ]] && echo "url-1080-SDR" || echo "url-4K-SDR"
+}
+
+# Download the Apple manifest and the place names. Use the cached copy when it is less than 30 days old.
+fetch_manifest() {
+  mkdir -p "$CACHE_DIR"
+  if [[ -s $MANIFEST && -s $POI ]] && [[ -z $(find "$MANIFEST" -mtime +"$MANIFEST_MAX_AGE_DAYS" 2>/dev/null) ]]; then
+    return 0
+  fi
+
+  local tmp
+  tmp=$(mktemp -d "$CACHE_DIR/manifest.XXXXXX")
+  if curl -fsS --cacert "$CA" --max-time 120 -o "$tmp/resources.tar" "$MANIFEST_URL" &&
+    tar -xf "$tmp/resources.tar" -C "$tmp" entries.json "$STRINGS_IN_TAR" &&
+    jq -e '.assets | length > 0' "$tmp/entries.json" >/dev/null; then
+    mv "$tmp/entries.json" "$MANIFEST"
+    python3 -I -c '
+import json, plistlib, re, sys
+manifest = json.load(open(sys.argv[1]))
+strings = plistlib.load(open(sys.argv[2], "rb"))
+out = {}
+for asset in manifest.get("assets", []):
+    shot = str(asset.get("shotID", ""))
+    if not re.fullmatch(r"[A-Za-z0-9_]+", shot):
+        continue
+    points = []
+    for second, key in (asset.get("pointsOfInterest") or {}).items():
+        text = strings.get(key)
+        if isinstance(text, str) and str(second).isdigit():
+            points.append([int(second), " ".join(text.split())[:120]])
+    out[shot] = {"name": str(asset.get("accessibilityLabel", ""))[:80], "poi": sorted(points)}
+json.dump(out, sys.stdout)' "$MANIFEST" "$tmp/$STRINGS_IN_TAR" >"$POI" || echo '{}' >"$POI"
+  elif [[ ! -s $MANIFEST ]]; then
+    rm -rf "$tmp"
+    echo "aerial: Aerial cannot download the video list from Apple." >&2
+    return 1
+  fi
+  rm -rf "$tmp"
+}
+
+# Write one row for each video, sorted by category and name.
+# The columns are: shot ID, category, name, and the URL for the quality.
+catalog() {
+  jq -r --arg key "$(url_key "${1:-$(quality)}")" '
+    (.categories | map({(.id): (.localizedNameKey | sub("^AerialCategory"; ""))}) | add) as $names
+    | .assets[]
+    | select(.shotID | test("^[A-Za-z0-9_]+$"))
+    | select((.[$key] // "") | startswith("https://sylvan.apple.com/"))
+    | [.shotID, ($names[.categories[0]] // "Other"), .accessibilityLabel, .[$key]]
+    | @tsv' "$MANIFEST" | sort -t $'\t' -k2,2 -k3,3 -k1,1 | awk -F'\t' '!seen[$1]++'
+}
+
+selected_shots() {
+  if [[ -f $SELECTION ]]; then
+    grep -E '^[A-Za-z0-9_]+$' "$SELECTION" || true
+  else
+    printf '%s\n' "${DEFAULT_SHOTS[@]}"
+  fi
+}
+
+sync_running() {
+  [[ -e $LOCK ]] || return 1
+  ! flock -n "$LOCK" true
+}
+
+cmd_state() {
+  local manifest_error=""
+  fetch_manifest 2>/dev/null || manifest_error="Aerial cannot download the video list from Apple."
+
+  local q running=false
+  q=$(quality)
+  sync_running && running=true
+
+  local progress='null'
+  if [[ $running == true && -s $PROGRESS ]]; then
+    local shot have=0
+    shot=$(jq -r '.shot // ""' "$PROGRESS")
+    [[ $shot =~ ^[A-Za-z0-9_]+$ ]] && have=$(stat -c %s "$VIDEO_DIR/$shot-$q.mov.part" 2>/dev/null || echo 0)
+    progress=$(jq -c --argjson have "$have" '. + {have: $have}' "$PROGRESS")
+  fi
+
+  local enabled=false idle
+  [[ -f $ENABLED ]] && enabled=true
+  idle=$(jq -r '.idle.screensaver // 150 | if type == "number" then . else 150 end' "$SHELL_JSON" 2>/dev/null || echo 150)
+
+  local disk=0
+  [[ -d $VIDEO_DIR ]] && disk=$(du -sb "$VIDEO_DIR" | cut -f1)
+
+  {
+    [[ -s $MANIFEST ]] && catalog "$q" | cut -f1-3
+  } | jq -R -s -c \
+    --arg quality "$q" \
+    --argjson enabled "$enabled" \
+    --argjson idle "${idle:-150}" \
+    --arg error "$manifest_error" \
+    --argjson running "$running" \
+    --argjson progress "$progress" \
+    --argjson disk "$disk" \
+    --slurpfile poi <(cat "$POI" 2>/dev/null || echo '{}') \
+    --arg picked "$(selected_shots)" \
+    --arg ondisk "$(find "$VIDEO_DIR" -maxdepth 1 -name "*-$q.mov" -printf '%f\n' 2>/dev/null | sed "s/-$q\.mov\$//")" '
+      ($picked | split("\n") | map(select(. != ""))) as $p
+      | ($ondisk | split("\n") | map(select(. != ""))) as $d
+      | {
+          quality: $quality,
+          enabled: $enabled,
+          idleSeconds: $idle,
+          error: $error,
+          downloading: $running,
+          progress: $progress,
+          diskBytes: $disk,
+          videos: (split("\n") | map(select(. != "") | split("\t")) | map({
+            shot: .[0], category: .[1], name: .[2],
+            description: ($poi[0][.[0]].poi[0][1] // ""),
+            picked: (.[0] as $s | $p | index($s) != null),
+            onDisk: (.[0] as $s | $d | index($s) != null)
+          }))
+        }'
+}
+
+cmd_apply() {
+  local q=${1:-}
+  [[ $q == 4k || $q == 1080p ]] || { echo "Usage: aerial apply <4k|1080p> [shot...]" >&2; exit 1; }
+  shift
+
+  mkdir -p "$CONFIG_DIR"
+  echo "$q" >"$QUALITY_FILE"
+  local shot
+  for shot in "$@"; do
+    [[ $shot =~ ^[A-Za-z0-9_]+$ ]] && echo "$shot"
+  done >"$SELECTION.tmp"
+  mv "$SELECTION.tmp" "$SELECTION"
+
+  setsid -f "$0" sync >/dev/null 2>&1 </dev/null
+}
+
+# Each pass reads the quality and the picks again. Thus a change during a download has an effect.
+cmd_sync() {
+  mkdir -p "$VIDEO_DIR" "$CACHE_DIR"
+  exec 9>"$LOCK"
+  flock -n 9 || return 0
+
+  # setsid makes this shell the leader of a new process group.
+  # Thus `aerial prune` can stop this shell and its curl with one signal.
+  echo $$ >"$SYNC_PID"
+  trap 'rm -f "$PROGRESS" "$SYNC_PID"' EXIT
+  fetch_manifest || { notify "Aerial" "Aerial cannot download the video list from Apple."; return 1; }
+
+  local notification_id="" downloaded=0 failed=()
+  while true; do
+    local q
+    q=$(quality)
+
+    local -A urls=() names=() wanted=()
+    local shot name url
+    while IFS=$'\t' read -r shot _ name url; do
+      urls[$shot]=$url
+      names[$shot]=$name
+    done < <(catalog "$q")
+
+    local missing=()
+    while read -r shot; do
+      [[ -n ${urls[$shot]:-} ]] || continue
+      wanted[$shot]=1
+      [[ -f $VIDEO_DIR/$shot-$q.mov ]] || missing+=("$shot")
+    done < <(selected_shots)
+
+    # Delete the videos that are not picked.
+    # Keep a video in the other quality until its replacement is on disk.
+    local file base
+    for file in "$VIDEO_DIR"/*; do
+      [[ -e $file ]] || continue
+      base=$(basename "$file")
+      shot=${base%-*}
+      if [[ -z ${wanted[$shot]:-} ]]; then
+        rm -f "$file"
+      elif [[ $base != "$shot-$q.mov" && -f $VIDEO_DIR/$shot-$q.mov ]]; then
+        rm -f "$file"
+      fi
+    done
+
+    local todo=()
+    for shot in "${missing[@]}"; do
+      [[ " ${failed[*]} " == *" $shot "* ]] || todo+=("$shot")
+    done
+    ((${#todo[@]} > 0)) || break
+
+    shot=${todo[0]}
+    local total
+    total=$(curl -fsSI --cacert "$CA" --max-time 30 "${urls[$shot]}" | tr -d '\r' |
+      awk 'tolower($1) == "content-length:" { print $2 }' | tail -1)
+    jq -n -c --arg shot "$shot" --arg name "${names[$shot]}" --argjson total "${total:-0}" \
+      --argjson left "${#todo[@]}" '{shot: $shot, name: $name, total: $total, left: $left}' >"$PROGRESS"
+
+    local args=(-p)
+    [[ -n $notification_id ]] && args=(-r "$notification_id" -p)
+    notification_id=$(notify "${args[@]}" "Aerial: downloading ${names[$shot]}" "Videos in the queue: ${#todo[@]}") || true
+
+    if curl -fsS --cacert "$CA" --location --retry 3 --continue-at - \
+      -o "$VIDEO_DIR/$shot-$q.mov.part" "${urls[$shot]}"; then
+      mv "$VIDEO_DIR/$shot-$q.mov.part" "$VIDEO_DIR/$shot-$q.mov"
+      downloaded=$((downloaded + 1))
+    else
+      failed+=("$shot")
+    fi
+  done
+
+  local args=()
+  [[ -n $notification_id ]] && args=(-r "$notification_id")
+  if ((${#failed[@]} > 0)); then
+    notify "${args[@]}" -u normal "Aerial: downloads failed: ${#failed[@]}" "To try again, open the Aerial panel and click Apply."
+  elif ((downloaded > 0)); then
+    notify "${args[@]}" "Aerial: download complete" "New videos: $downloaded"
+  fi
+}
+
+cmd_prune() {
+  mkdir -p "$CONFIG_DIR"
+  : >"$SELECTION"
+  if sync_running && [[ -s $SYNC_PID ]]; then
+    local pid
+    pid=$(cat "$SYNC_PID")
+    [[ $pid =~ ^[0-9]+$ ]] && kill -- "-$pid" 2>/dev/null || true
+    flock -w 5 "$LOCK" true || true
+  fi
+  rm -f "$PROGRESS" "$SYNC_PID"
+  rm -rf "$VIDEO_DIR"
+  notify "Aerial: all videos deleted" "Omarchy shows the ASCII screensaver until you pick videos again."
+}
+
+# The Omarchy idle service continues to run its timers.
+# When the screensaver-off flag is set, the idle service starts no screensaver. The plugin starts Aerial.
+cmd_enable() {
+  mkdir -p "$CONFIG_DIR"
+  touch "$ENABLED"
+  if ! omarchy-toggle-enabled screensaver-off; then
+    omarchy-toggle screensaver-off on
+    touch "$OWNS_OFF_FLAG"
+  fi
+}
+
+cmd_disable() {
+  rm -f "$ENABLED"
+  if [[ -f $OWNS_OFF_FLAG ]]; then
+    omarchy-toggle screensaver-off off
+    rm -f "$OWNS_OFF_FLAG"
+  fi
+}
+
+# Do not start Aerial when the session is locked or when Stay Awake is on.
+cmd_launch() {
+  [[ -f $ENABLED ]] || exit 0
+  [[ -f $HOME/.local/state/omarchy/indicators/stay-awake ]] && exit 0
+  [[ $(omarchy-shell lock isLocked 2>/dev/null) == "true" ]] && exit 0
+  exec "$ROOT/bin/aerial-screensaver"
+}
+
+cmd_play() {
+  if [[ -f $ENABLED ]]; then
+    exec "$ROOT/bin/aerial-screensaver" force
+  fi
+  exec omarchy-launch-screensaver force
+}
+
+cmd_status() {
+  cmd_state | jq -r '
+    "Quality: \(.quality)   Download running: \(.downloading)   On disk: \(.diskBytes / 1073741824 * 10 | floor / 10) GB",
+    (.videos[] | select(.picked) | "\(.category)\t\(.name)\t\(.shot)\t\(if .onDisk then "on disk" else "not on disk" end)")' |
+    column -t -s $'\t'
+}
+
+case "${1:-status}" in
+state) cmd_state ;;
+apply) shift; cmd_apply "$@" ;;
+sync) cmd_sync ;;
+prune) cmd_prune ;;
+enable) cmd_enable ;;
+disable) cmd_disable ;;
+launch) cmd_launch ;;
+preview) exec "$ROOT/bin/aerial-screensaver" force ;;
+status) cmd_status ;;
+play) cmd_play ;;
+*)
+  echo "Usage: aerial [status|state|apply|sync|prune|enable|disable|launch|preview|play]" >&2
+  exit 1
+  ;;
+esac

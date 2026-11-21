@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "mcamara.aerial",
+  "name": "Aerial",
+  "version": "0.1.0",
+  "author": "Marc Camara",
+  "license": "MIT",
+  "description": "Apple Aerial videos as the Omarchy screensaver. Pick the videos and the quality in the bar. Aerial downloads them in the background.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Aerial",
+    "description": "Pick the Apple Aerial videos and the quality. Turn the Aerial screensaver on or off.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {},
+    "schema": []
+  }
+}

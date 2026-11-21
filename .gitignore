@@ -1,0 +1,3 @@
+# The videos belong to Apple. Do not commit them.
+*.mov
+*.mov.part
