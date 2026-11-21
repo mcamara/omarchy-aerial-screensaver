@@ -242,7 +242,8 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: keyCatcher
-    contentWidth: panel.fittedContentWidth(Style.space(520))
+    // Make the panel wider when the filter row needs more space, as in German or Dutch.
+    contentWidth: panel.fittedContentWidth(Math.max(Style.space(520), filterGroup.implicitWidth + Style.space(4)))
     contentHeight: panel.fittedContentHeight(column.implicitHeight + footer.implicitHeight + Style.space(8), Style.space(640))
 
     PanelKeyCatcher {
@@ -422,11 +423,14 @@ Panel {
         }
 
         RowLayout {
+          id: footerButtons
+          // All four buttons get the same width.
+          readonly property real buttonWidth: (width - spacing * 3) / 4
           width: parent.width
           spacing: Style.space(8)
 
           Button {
-            Layout.fillWidth: true
+            Layout.preferredWidth: footerButtons.buttonWidth
             enabled: root.dirty
             text: strings.t("action.apply")
             iconText: "󰇚"
@@ -440,6 +444,7 @@ Panel {
           }
 
           Button {
+            Layout.preferredWidth: footerButtons.buttonWidth
             enabled: root.dirty
             text: strings.t("action.revert")
             iconText: "󰕌"
@@ -452,6 +457,7 @@ Panel {
           }
 
           Button {
+            Layout.preferredWidth: footerButtons.buttonWidth
             enabled: aerial.onDiskCount > 0
             text: strings.t("action.preview")
             iconText: "󰐊"
@@ -464,6 +470,7 @@ Panel {
           }
 
           Button {
+            Layout.preferredWidth: footerButtons.buttonWidth
             enabled: aerial.diskBytes > 0 || aerial.pickedCount > 0
             text: root.pruneArmed ? strings.t("action.pruneSure") : strings.t("action.prune")
             iconText: "󰆴"
