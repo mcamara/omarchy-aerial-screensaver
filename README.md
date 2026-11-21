@@ -30,7 +30,8 @@
 ## Requirements
 
 - Omarchy with the Lua configuration of Hyprland.
-- `mpv`, `jq`, `socat`, and `python`. `setup` installs the packages that are missing.
+- `mpv`, `jq`, `socat`, `curl`, and `python`. `setup` installs the packages that are missing.
+- An internet connection to `sylvan.apple.com` for the video list and the videos. Aerial connects only when the cache is older than 30 days, or when you click Apply.
 - A GPU that decodes HEVC. On a Radeon 890M, a 4K video used approximately 3% CPU and 22% GPU. In the same test, the Omarchy ASCII screensaver used more CPU and approximately 45% GPU.
 
 ## How it works
@@ -64,9 +65,9 @@ omarchy bar move mcamara.aerial-screensaver --section tray
 
 `setup` does these steps:
 
-1. It installs `mpv`, `jq`, `socat`, and `python` if they are missing.
-2. It links `aerial` and `aerial-screensaver` into `~/.local/bin`.
-3. It changes the **Screensaver** entry in the Omarchy menu to run `aerial play`. That command starts the screensaver that is enabled.
+1. It installs `mpv`, `jq`, `socat`, `curl`, and `python` if they are missing.
+2. It links `aerial` and `aerial-screensaver` into `~/.local/bin`. It does not replace a file, or a link to a different command.
+3. It asks before it changes the **Screensaver** entry in the Omarchy menu. If you say yes, it adds one line to `~/.config/omarchy/extensions/omarchy-menu.jsonc`, so that the entry runs `aerial play`. That command starts the screensaver that is enabled. If you say no, or if no terminal can show the question, the menu does not change. To change it later, run `setup --menu`.
 
 Then open the panel, pick the videos, click **Apply**, and turn on the switch.
 
@@ -78,7 +79,7 @@ omarchy plugin remove mcamara.aerial-screensaver
 rm -rf ~/.local/share/omarchy-aerial ~/.cache/omarchy-aerial ~/.config/omarchy-aerial
 ```
 
-`setup --remove` must run before `omarchy plugin remove`, because the script is in the plugin folder. It turns Aerial off and gives the idle screensaver back to Omarchy.
+`setup --remove` must run before `omarchy plugin remove`, because the script is in the plugin folder. It turns Aerial off and gives the idle screensaver back to Omarchy. It also removes the line in the Omarchy menu and the links in `~/.local/bin`.
 
 ## Keyboard
 

@@ -1,7 +1,8 @@
 #!/bin/bash
 # `omarchy plugin add` only copies the plugin files. This script does the remaining install steps.
 #
-#   setup            Install the packages, link the commands, and change the Omarchy menu.
+#   setup            Install the packages and link the commands. Ask before it changes the Omarchy menu.
+#   setup --menu     Change the Screensaver entry in the Omarchy menu without a question.
 #   setup --remove   Turn Aerial off. Remove the links and the menu change.
 #
 # A second run of this script changes only the items that are missing.
@@ -18,13 +19,18 @@ menu_marker_any="// mcamara.aerial"
 menu_line="  \"system.screensaver\": {\"action\":\"$root/bin/aerial play\"}, $menu_marker"
 commands=(aerial aerial-screensaver)
 
-# Replace a link. Do not replace a file that is not a link.
+# Make a link to a command of this plugin.
+# Replace only a link that goes to an Aerial command. Do not replace a file or a different link.
 link() {
-  local source=$1 target=$2
-  if [[ -L $target && $(readlink "$target") == "$source" ]]; then
-    return 0
-  fi
-  if [[ -e $target && ! -L $target ]]; then
+  local source=$1 target=$2 current
+  if [[ -L $target ]]; then
+    current=$(readlink "$target")
+    [[ $current == "$source" ]] && return 0
+    if [[ $current != *aerial*/bin/"$(basename "$target")" ]]; then
+      echo "Skipped: $target is a link to $current, not to Aerial." >&2
+      return 0
+    fi
+  elif [[ -e $target ]]; then
     echo "Skipped: $target is a file, not a link." >&2
     return 0
   fi
@@ -38,10 +44,7 @@ remove_menu_entry() {
   echo "Removed the Aerial change from the Omarchy menu."
 }
 
-add_menu_entry() {
-  [[ -f $menu ]] || return 0
-  grep -qxF "$menu_line" "$menu" && return 0
-  # Remove an old line. The plugin folder or the plugin id can change.
+write_menu_entry() {
   remove_menu_entry
   # Put the line before the last closing brace of the JSONC object.
   python3 -I - "$menu" "$menu_line" <<'EOF'
@@ -56,7 +59,32 @@ EOF
   echo "Changed the Screensaver entry in the Omarchy menu to use Aerial."
 }
 
-if [[ ${1:-} == --remove ]]; then
+# The menu file is user configuration. Change it only with consent:
+# --menu, a "yes" to the question, or an Aerial line from an earlier consent.
+add_menu_entry() {
+  local mode=$1
+  [[ -f $menu ]] || return 0
+  grep -qxF "$menu_line" "$menu" && return 0
+
+  # An earlier run of setup added an Aerial line. Update its path or its id.
+  if grep -qF "$menu_marker_any" "$menu" || [[ $mode == menu ]]; then
+    write_menu_entry
+    return 0
+  fi
+
+  if [[ -t 0 && -t 1 ]] && command -v gum >/dev/null; then
+    echo "The Screensaver entry in the Omarchy menu starts the ASCII screensaver."
+    echo "Aerial can add one line to $menu, so that the entry starts the screensaver that is enabled."
+    if gum confirm "Change the Screensaver entry in the Omarchy menu?"; then
+      write_menu_entry
+      return 0
+    fi
+  fi
+  echo "The Omarchy menu did not change. To change it later, run: $root/setup --menu"
+}
+
+case ${1:-} in
+--remove)
   "$root/bin/aerial" disable
   remove_menu_entry
   for command in "${commands[@]}"; do
@@ -67,15 +95,25 @@ if [[ ${1:-} == --remove ]]; then
   done
   echo "Aerial is off. The downloaded videos are still in ~/.local/share/omarchy-aerial."
   exit 0
-fi
+  ;;
+--menu)
+  add_menu_entry menu
+  exit 0
+  ;;
+"") ;;
+*)
+  echo "Usage: setup [--menu | --remove]" >&2
+  exit 1
+  ;;
+esac
 
-omarchy pkg add mpv jq socat python
+omarchy pkg add mpv jq socat curl python
 
 mkdir -p "$bin_dir"
 for command in "${commands[@]}"; do
   link "$root/bin/$command" "$bin_dir/$command"
 done
-add_menu_entry
+add_menu_entry ask
 
 echo "Aerial is installed."
 echo "Open the Aerial panel in the bar. Pick the videos, click Apply, and turn on the switch."
