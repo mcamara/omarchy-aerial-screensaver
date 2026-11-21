@@ -1,7 +1,11 @@
-<h1 align="center">Aerial for Omarchy</h1>
+<h1 align="center">Aerial Screensaver for Omarchy</h1>
 
 <p align="center">
   Apple's Aerial videos as the Omarchy screensaver. Pick the videos and the quality from a panel in the bar, the same way as the Omarchy panels.
+</p>
+
+<p align="center">
+  This plugin is not the Aerial window overview (<code>reidenxerx.aerial</code>).
 </p>
 
 <p align="center">
@@ -48,14 +52,14 @@ The videos come from `sylvan.apple.com`. The certificate of that server comes fr
 ## Install
 
 ```bash
-omarchy plugin add ~/projects/omarchy-aerial --enable
-~/.config/omarchy/plugins/mcamara.aerial/setup
+omarchy plugin add https://github.com/mcamara/omarchy-aerial-screensaver --enable
+~/.config/omarchy/plugins/mcamara.aerial-screensaver/setup
 ```
 
 `--enable` puts the widget in the bar. To put it in the tray drawer:
 
 ```bash
-omarchy bar move mcamara.aerial --section tray
+omarchy bar move mcamara.aerial-screensaver --section tray
 ```
 
 `setup` does these steps:
@@ -69,8 +73,8 @@ Then open the panel, pick the videos, click **Apply**, and turn on the switch.
 ## Remove
 
 ```bash
-~/.config/omarchy/plugins/mcamara.aerial/setup --remove
-omarchy plugin remove mcamara.aerial
+~/.config/omarchy/plugins/mcamara.aerial-screensaver/setup --remove
+omarchy plugin remove mcamara.aerial-screensaver
 rm -rf ~/.local/share/omarchy-aerial ~/.cache/omarchy-aerial ~/.config/omarchy-aerial
 ```
 
@@ -125,11 +129,13 @@ aerial play                          Start the screensaver that is enabled.
 
 ## Development
 
-The shell does not watch a plugin folder through a symlink. Thus `omarchy plugin add` makes a git clone of this repository. To test a change:
+`omarchy plugin add` makes a git clone of this repository. The shell does not watch a plugin folder through a symlink. Thus, to test a change from a local clone:
 
-1. Commit the change in this repository.
-2. Run `omarchy plugin update mcamara.aerial`.
+1. Commit the change in your local clone.
+2. In `~/.config/omarchy/plugins/mcamara.aerial-screensaver`, run `git pull <path to your local clone> main`.
 3. Run `omarchy restart shell`. The shell keeps old QML in its cache, also after it reloads a plugin.
+
+After you push to GitHub, `omarchy plugin update mcamara.aerial-screensaver` gets the change.
 
 ## Credits
 

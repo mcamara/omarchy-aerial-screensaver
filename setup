@@ -11,7 +11,9 @@ set -euo pipefail
 root=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 bin_dir="$HOME/.local/bin"
 menu="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/extensions/omarchy-menu.jsonc"
-menu_marker="// mcamara.aerial"
+menu_marker="// mcamara.aerial-screensaver"
+# Earlier versions used the id mcamara.aerial. This prefix also finds their menu lines.
+menu_marker_any="// mcamara.aerial"
 # The Screensaver entry in the Omarchy menu starts the screensaver that is enabled: Aerial or the ASCII screensaver.
 menu_line="  \"system.screensaver\": {\"action\":\"$root/bin/aerial play\"}, $menu_marker"
 commands=(aerial aerial-screensaver)
@@ -31,18 +33,16 @@ link() {
 }
 
 remove_menu_entry() {
-  [[ -f $menu ]] && grep -qF "$menu_marker" "$menu" || return 0
-  grep -vF "$menu_marker" "$menu" >"$menu.tmp" && mv "$menu.tmp" "$menu"
+  [[ -f $menu ]] && grep -qF "$menu_marker_any" "$menu" || return 0
+  grep -vF "$menu_marker_any" "$menu" >"$menu.tmp" && mv "$menu.tmp" "$menu"
   echo "Removed the Aerial change from the Omarchy menu."
 }
 
 add_menu_entry() {
   [[ -f $menu ]] || return 0
-  # Replace an old line, because the plugin folder can move.
-  if grep -qF "$menu_marker" "$menu"; then
-    grep -qF "$menu_line" "$menu" && return 0
-    remove_menu_entry
-  fi
+  grep -qxF "$menu_line" "$menu" && return 0
+  # Remove an old line. The plugin folder or the plugin id can change.
+  remove_menu_entry
   # Put the line before the last closing brace of the JSONC object.
   python3 -I - "$menu" "$menu_line" <<'EOF'
 import sys

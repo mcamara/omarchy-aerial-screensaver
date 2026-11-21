@@ -8,8 +8,8 @@ import qs.Ui
 
 Panel {
   id: root
-  moduleName: "mcamara.aerial"
-  ipcTarget: "aerial"
+  moduleName: "mcamara.aerial-screensaver"
+  ipcTarget: "aerial-screensaver"
 
   readonly property string glyph: "󱄄"
   readonly property string checkGlyph: "󰄬"

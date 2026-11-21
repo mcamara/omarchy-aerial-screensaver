@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "mcamara.aerial",
-  "name": "Aerial",
+  "id": "mcamara.aerial-screensaver",
+  "name": "Aerial Screensaver",
   "version": "0.1.0",
   "author": "Marc Camara",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Aerial",
+    "displayName": "Aerial Screensaver",
     "description": "Pick the Apple Aerial videos and the quality. Turn the Aerial screensaver on or off.",
     "category": "Status",
     "allowMultiple": false,
