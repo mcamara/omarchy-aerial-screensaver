@@ -1,0 +1,48 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Caricamento dell'elenco dei video",
+  "hero.disabled": "Disattivato. Omarchy mostra il salvaschermo ASCII.",
+  "hero.empty": "Nessun video sul disco. Omarchy mostra il salvaschermo ASCII.",
+  "hero.ready": {
+    "one": "%1 video sul disco · %2 GB",
+    "other": "%1 video sul disco · %2 GB",
+    "many": "%1 video sul disco · %2 GB"
+  },
+  "hero.downloading": "Download di %1 · %2%",
+  "hero.queued": {
+    "one": "%1 video in coda",
+    "other": "%1 video in coda",
+    "many": "%1 video in coda"
+  },
+  "enable.on": "Aerial si avvia quando il computer è inattivo. Fai clic per usare il salvaschermo ASCII di Omarchy.",
+  "enable.off": "Il salvaschermo ASCII di Omarchy si avvia quando il computer è inattivo. Fai clic per usare Aerial.",
+  "section.quality": "QUALITÀ",
+  "section.videos": "VIDEO",
+  "quality.4k": "Ogni video occupa circa 600 MB. L'immagine è nitida su uno schermo 4K.",
+  "quality.1080p": "Ogni video occupa circa 300 MB. L'immagine è meno nitida su uno schermo 4K.",
+  "quality.changed": "Quando fai clic su Applica, Aerial scarica di nuovo tutti i video scelti in questa qualità.",
+  "filter.All": "Tutti",
+  "filter.Landscapes": "Paesaggi",
+  "filter.Cities": "Città",
+  "filter.Space": "Spazio",
+  "filter.Underwater": "Sott'acqua",
+  "filter.Installed": "Installati",
+  "videos.picked": {
+    "one": "%1 scelto",
+    "other": "%1 scelti",
+    "many": "%1 scelti"
+  },
+  "state.onDisk": "Sul disco",
+  "state.downloading": "Download %1%",
+  "state.queued": "In coda",
+  "state.toDownload": "Scaricato quando applichi",
+  "state.toRemove": "Eliminato quando applichi",
+  "action.apply": "Applica",
+  "action.applySummary": "Video da scaricare: %1. Video da eliminare: %2.",
+  "action.revert": "Ripristina",
+  "action.preview": "Anteprima",
+  "action.prune": "Elimina tutto",
+  "action.pruneSure": "Conferma",
+  "action.pruneConfirm": "Fai clic di nuovo per fermare il download ed eliminare %1 GB di video.",
+  "hint.keys": "Invio: scegli · e: attiva o disattiva · a: applica · u: ripristina · p: anteprima"
+}

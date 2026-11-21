@@ -1,0 +1,42 @@
+{
+  "title": "Aerial",
+  "hero.loading": "正在載入影片清單",
+  "hero.disabled": "已關閉。Omarchy 會顯示 ASCII 螢幕保護程式。",
+  "hero.empty": "磁碟上沒有影片。Omarchy 會顯示 ASCII 螢幕保護程式。",
+  "hero.ready": {
+    "other": "磁碟上有 %1 部影片 · %2 GB"
+  },
+  "hero.downloading": "正在下載 %1 · %2%",
+  "hero.queued": {
+    "other": "佇列中有 %1 部影片"
+  },
+  "enable.on": "電腦閒置時會啟動 Aerial。按一下即可改用 Omarchy 的 ASCII 螢幕保護程式。",
+  "enable.off": "電腦閒置時會啟動 Omarchy 的 ASCII 螢幕保護程式。按一下即可改用 Aerial。",
+  "section.quality": "畫質",
+  "section.videos": "影片",
+  "quality.4k": "每部影片約 600 MB。在 4K 螢幕上畫面清晰。",
+  "quality.1080p": "每部影片約 300 MB。在 4K 螢幕上畫面較模糊。",
+  "quality.changed": "按一下「套用」後，Aerial 會以此畫質重新下載所有已選影片。",
+  "filter.All": "全部",
+  "filter.Landscapes": "風景",
+  "filter.Cities": "城市",
+  "filter.Space": "太空",
+  "filter.Underwater": "水下",
+  "filter.Installed": "已安裝",
+  "videos.picked": {
+    "other": "已選 %1 部"
+  },
+  "state.onDisk": "已在磁碟上",
+  "state.downloading": "正在下載 %1%",
+  "state.queued": "排隊中",
+  "state.toDownload": "套用時下載",
+  "state.toRemove": "套用時刪除",
+  "action.apply": "套用",
+  "action.applySummary": "待下載影片：%1。待刪除影片：%2。",
+  "action.revert": "還原",
+  "action.preview": "預覽",
+  "action.prune": "全部刪除",
+  "action.pruneSure": "確認",
+  "action.pruneConfirm": "再按一下即可停止下載並刪除 %1 GB 的影片。",
+  "hint.keys": "Enter：選擇 · e：開啟或關閉 · a：套用 · u：還原 · p：預覽"
+}

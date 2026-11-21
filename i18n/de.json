@@ -1,0 +1,45 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Videoliste wird geladen",
+  "hero.disabled": "Aus. Omarchy zeigt den ASCII-Bildschirmschoner.",
+  "hero.empty": "Kein Video auf der Festplatte. Omarchy zeigt den ASCII-Bildschirmschoner.",
+  "hero.ready": {
+    "one": "%1 Video auf der Festplatte · %2 GB",
+    "other": "%1 Videos auf der Festplatte · %2 GB"
+  },
+  "hero.downloading": "%1 wird heruntergeladen · %2 %",
+  "hero.queued": {
+    "one": "%1 Video in der Warteschlange",
+    "other": "%1 Videos in der Warteschlange"
+  },
+  "enable.on": "Aerial startet, wenn der Computer inaktiv ist. Klicken, um den ASCII-Bildschirmschoner von Omarchy zu verwenden.",
+  "enable.off": "Der ASCII-Bildschirmschoner von Omarchy startet, wenn der Computer inaktiv ist. Klicken, um Aerial zu verwenden.",
+  "section.quality": "QUALITÄT",
+  "section.videos": "VIDEOS",
+  "quality.4k": "Jedes Video hat etwa 600 MB. Das Bild ist auf einem 4K-Bildschirm scharf.",
+  "quality.1080p": "Jedes Video hat etwa 300 MB. Das Bild ist auf einem 4K-Bildschirm weniger scharf.",
+  "quality.changed": "Wenn du auf Anwenden klickst, lädt Aerial alle ausgewählten Videos in dieser Qualität erneut herunter.",
+  "filter.All": "Alle",
+  "filter.Landscapes": "Landschaften",
+  "filter.Cities": "Städte",
+  "filter.Space": "Weltraum",
+  "filter.Underwater": "Unter Wasser",
+  "filter.Installed": "Installiert",
+  "videos.picked": {
+    "one": "%1 ausgewählt",
+    "other": "%1 ausgewählt"
+  },
+  "state.onDisk": "Auf der Festplatte",
+  "state.downloading": "Wird heruntergeladen: %1 %",
+  "state.queued": "In der Warteschlange",
+  "state.toDownload": "Wird beim Anwenden heruntergeladen",
+  "state.toRemove": "Wird beim Anwenden gelöscht",
+  "action.apply": "Anwenden",
+  "action.applySummary": "Herunterzuladende Videos: %1. Zu löschende Videos: %2.",
+  "action.revert": "Zurücksetzen",
+  "action.preview": "Vorschau",
+  "action.prune": "Alle löschen",
+  "action.pruneSure": "Bestätigen",
+  "action.pruneConfirm": "Erneut klicken, um den Download zu stoppen und %1 GB Videos zu löschen.",
+  "hint.keys": "Enter: auswählen · e: an oder aus · a: anwenden · u: zurücksetzen · p: Vorschau"
+}

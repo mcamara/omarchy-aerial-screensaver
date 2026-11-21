@@ -1,0 +1,48 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Cargando la lista de videos",
+  "hero.disabled": "Desactivado. Omarchy muestra el protector de pantalla ASCII.",
+  "hero.empty": "No hay ningún video en el disco. Omarchy muestra el protector de pantalla ASCII.",
+  "hero.ready": {
+    "one": "%1 video en el disco · %2 GB",
+    "other": "%1 videos en el disco · %2 GB",
+    "many": "%1 videos en el disco · %2 GB"
+  },
+  "hero.downloading": "Descargando %1 · %2%",
+  "hero.queued": {
+    "one": "%1 video en la cola",
+    "other": "%1 videos en la cola",
+    "many": "%1 videos en la cola"
+  },
+  "enable.on": "Aerial se inicia cuando la computadora está inactiva. Haz clic para usar el protector de pantalla ASCII de Omarchy.",
+  "enable.off": "El protector de pantalla ASCII de Omarchy se inicia cuando la computadora está inactiva. Haz clic para usar Aerial.",
+  "section.quality": "CALIDAD",
+  "section.videos": "VIDEOS",
+  "quality.4k": "Cada video ocupa aproximadamente 600 MB. La imagen es nítida en una pantalla 4K.",
+  "quality.1080p": "Cada video ocupa aproximadamente 300 MB. La imagen es menos nítida en una pantalla 4K.",
+  "quality.changed": "Al hacer clic en Aplicar, Aerial vuelve a descargar todos los videos elegidos en esta calidad.",
+  "filter.All": "Todos",
+  "filter.Landscapes": "Paisajes",
+  "filter.Cities": "Ciudades",
+  "filter.Space": "Espacio",
+  "filter.Underwater": "Bajo el agua",
+  "filter.Installed": "Instalados",
+  "videos.picked": {
+    "one": "%1 elegido",
+    "other": "%1 elegidos",
+    "many": "%1 elegidos"
+  },
+  "state.onDisk": "En el disco",
+  "state.downloading": "Descargando %1%",
+  "state.queued": "En la cola",
+  "state.toDownload": "Se descarga al aplicar",
+  "state.toRemove": "Se elimina al aplicar",
+  "action.apply": "Aplicar",
+  "action.applySummary": "Videos para descargar: %1. Videos para eliminar: %2.",
+  "action.revert": "Revertir",
+  "action.preview": "Vista previa",
+  "action.prune": "Eliminar todo",
+  "action.pruneSure": "Confirmar",
+  "action.pruneConfirm": "Haz clic otra vez para detener la descarga y eliminar %1 GB de videos.",
+  "hint.keys": "Enter: elegir · e: activar o desactivar · a: aplicar · u: revertir · p: vista previa"
+}

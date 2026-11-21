@@ -1,0 +1,42 @@
+{
+  "title": "Aerial",
+  "hero.loading": "正在加载视频列表",
+  "hero.disabled": "已关闭。Omarchy 显示 ASCII 屏幕保护程序。",
+  "hero.empty": "磁盘上没有视频。Omarchy 显示 ASCII 屏幕保护程序。",
+  "hero.ready": {
+    "other": "磁盘上有 %1 个视频 · %2 GB"
+  },
+  "hero.downloading": "正在下载 %1 · %2%",
+  "hero.queued": {
+    "other": "队列中有 %1 个视频"
+  },
+  "enable.on": "计算机空闲时启动 Aerial。点击以使用 Omarchy 的 ASCII 屏幕保护程序。",
+  "enable.off": "计算机空闲时启动 Omarchy 的 ASCII 屏幕保护程序。点击以使用 Aerial。",
+  "section.quality": "画质",
+  "section.videos": "视频",
+  "quality.4k": "每个视频约 600 MB。在 4K 屏幕上画面清晰。",
+  "quality.1080p": "每个视频约 300 MB。在 4K 屏幕上画面较模糊。",
+  "quality.changed": "点击“应用”后，Aerial 会以此画质重新下载所有已选视频。",
+  "filter.All": "全部",
+  "filter.Landscapes": "风景",
+  "filter.Cities": "城市",
+  "filter.Space": "太空",
+  "filter.Underwater": "水下",
+  "filter.Installed": "已安装",
+  "videos.picked": {
+    "other": "已选 %1 个"
+  },
+  "state.onDisk": "已在磁盘上",
+  "state.downloading": "正在下载 %1%",
+  "state.queued": "排队中",
+  "state.toDownload": "应用时下载",
+  "state.toRemove": "应用时删除",
+  "action.apply": "应用",
+  "action.applySummary": "待下载视频：%1。待删除视频：%2。",
+  "action.revert": "还原",
+  "action.preview": "预览",
+  "action.prune": "全部删除",
+  "action.pruneSure": "确认",
+  "action.pruneConfirm": "再次点击以停止下载并删除 %1 GB 的视频。",
+  "hint.keys": "Enter：选择 · e：开启或关闭 · a：应用 · u：还原 · p：预览"
+}

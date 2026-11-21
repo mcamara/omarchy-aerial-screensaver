@@ -1,0 +1,42 @@
+{
+  "title": "Aerial",
+  "hero.loading": "動画リストを読み込み中",
+  "hero.disabled": "オフ。Omarchy の ASCII スクリーンセーバーを表示します。",
+  "hero.empty": "ディスクに動画がありません。Omarchy の ASCII スクリーンセーバーを表示します。",
+  "hero.ready": {
+    "other": "ディスク上の動画 %1 本 · %2 GB"
+  },
+  "hero.downloading": "%1 をダウンロード中 · %2%",
+  "hero.queued": {
+    "other": "待機中の動画 %1 本"
+  },
+  "enable.on": "コンピューターがアイドル状態になると Aerial が起動します。クリックすると Omarchy の ASCII スクリーンセーバーを使います。",
+  "enable.off": "コンピューターがアイドル状態になると Omarchy の ASCII スクリーンセーバーが起動します。クリックすると Aerial を使います。",
+  "section.quality": "画質",
+  "section.videos": "動画",
+  "quality.4k": "1 本あたり約 600 MB。4K 画面でも鮮明です。",
+  "quality.1080p": "1 本あたり約 300 MB。4K 画面ではやや粗くなります。",
+  "quality.changed": "適用をクリックすると、選択したすべての動画をこの画質で再ダウンロードします。",
+  "filter.All": "すべて",
+  "filter.Landscapes": "風景",
+  "filter.Cities": "都市",
+  "filter.Space": "宇宙",
+  "filter.Underwater": "水中",
+  "filter.Installed": "インストール済み",
+  "videos.picked": {
+    "other": "%1 本を選択"
+  },
+  "state.onDisk": "ディスク上",
+  "state.downloading": "ダウンロード中 %1%",
+  "state.queued": "待機中",
+  "state.toDownload": "適用時にダウンロード",
+  "state.toRemove": "適用時に削除",
+  "action.apply": "適用",
+  "action.applySummary": "ダウンロードする動画: %1。削除する動画: %2。",
+  "action.revert": "元に戻す",
+  "action.preview": "プレビュー",
+  "action.prune": "すべて削除",
+  "action.pruneSure": "確認",
+  "action.pruneConfirm": "もう一度クリックすると、ダウンロードを停止して %1 GB の動画を削除します。",
+  "hint.keys": "Enter: 選択 · e: オン/オフ · a: 適用 · u: 元に戻す · p: プレビュー"
+}

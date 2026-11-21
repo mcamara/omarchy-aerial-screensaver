@@ -1,0 +1,42 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Đang tải danh sách video",
+  "hero.disabled": "Tắt. Omarchy hiển thị trình bảo vệ màn hình ASCII.",
+  "hero.empty": "Không có video nào trên ổ đĩa. Omarchy hiển thị trình bảo vệ màn hình ASCII.",
+  "hero.ready": {
+    "other": "%1 video trên ổ đĩa · %2 GB"
+  },
+  "hero.downloading": "Đang tải xuống %1 · %2%",
+  "hero.queued": {
+    "other": "%1 video trong hàng đợi"
+  },
+  "enable.on": "Aerial khởi động khi máy tính không hoạt động. Nhấp để dùng trình bảo vệ màn hình ASCII của Omarchy.",
+  "enable.off": "Trình bảo vệ màn hình ASCII của Omarchy khởi động khi máy tính không hoạt động. Nhấp để dùng Aerial.",
+  "section.quality": "CHẤT LƯỢNG",
+  "section.videos": "VIDEO",
+  "quality.4k": "Mỗi video khoảng 600 MB. Hình ảnh sắc nét trên màn hình 4K.",
+  "quality.1080p": "Mỗi video khoảng 300 MB. Hình ảnh kém sắc nét trên màn hình 4K.",
+  "quality.changed": "Khi bạn nhấp Áp dụng, Aerial tải xuống lại tất cả video đã chọn ở chất lượng này.",
+  "filter.All": "Tất cả",
+  "filter.Landscapes": "Phong cảnh",
+  "filter.Cities": "Thành phố",
+  "filter.Space": "Không gian",
+  "filter.Underwater": "Dưới nước",
+  "filter.Installed": "Đã cài đặt",
+  "videos.picked": {
+    "other": "Đã chọn %1"
+  },
+  "state.onDisk": "Trên ổ đĩa",
+  "state.downloading": "Đang tải xuống %1%",
+  "state.queued": "Trong hàng đợi",
+  "state.toDownload": "Tải xuống khi áp dụng",
+  "state.toRemove": "Xóa khi áp dụng",
+  "action.apply": "Áp dụng",
+  "action.applySummary": "Video cần tải xuống: %1. Video cần xóa: %2.",
+  "action.revert": "Hoàn tác",
+  "action.preview": "Xem trước",
+  "action.prune": "Xóa tất cả",
+  "action.pruneSure": "Xác nhận",
+  "action.pruneConfirm": "Nhấp lần nữa để dừng tải xuống và xóa %1 GB video.",
+  "hint.keys": "Enter: chọn · e: bật hoặc tắt · a: áp dụng · u: hoàn tác · p: xem trước"
+}

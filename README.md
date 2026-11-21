@@ -15,6 +15,7 @@
 - **Videos**: all 114 videos in Apple's catalog, with a filter for each category (Landscapes, Cities, Space, Underwater) and an **Installed** filter for the videos on disk. Apple gives the same name to many videos, for example five videos called "Dubai". Thus each row also shows Apple's description of the video.
 - **A footer that does not scroll**: Apply, Revert, Preview, and Delete all. Delete all asks for a second click.
 - **The place on the screensaver**: the bottom-right corner shows the video name and the place that you see. The place changes during the video, at the times in Apple's manifest, as on tvOS.
+- **Eleven languages**: English, Spanish, Catalan, French, Dutch, German, Italian, Japanese, Simplified Chinese, Traditional Chinese, and Vietnamese. The panel follows the language that you set in Omarchy, without a restart. Other languages show English. The video names and places come from Apple's English strings, and the notifications are in English.
 
 ## Deliberately absent
 

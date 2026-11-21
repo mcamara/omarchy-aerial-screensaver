@@ -1,0 +1,48 @@
+{
+  "title": "Aerial",
+  "hero.loading": "S'està carregant la llista de vídeos",
+  "hero.disabled": "Desactivat. Omarchy mostra el salvapantalles ASCII.",
+  "hero.empty": "No hi ha cap vídeo al disc. Omarchy mostra el salvapantalles ASCII.",
+  "hero.ready": {
+    "one": "%1 vídeo al disc · %2 GB",
+    "other": "%1 vídeos al disc · %2 GB",
+    "many": "%1 vídeos al disc · %2 GB"
+  },
+  "hero.downloading": "S'està baixant %1 · %2 %",
+  "hero.queued": {
+    "one": "%1 vídeo a la cua",
+    "other": "%1 vídeos a la cua",
+    "many": "%1 vídeos a la cua"
+  },
+  "enable.on": "Aerial s'inicia quan l'ordinador està inactiu. Feu clic per fer servir el salvapantalles ASCII d'Omarchy.",
+  "enable.off": "El salvapantalles ASCII d'Omarchy s'inicia quan l'ordinador està inactiu. Feu clic per fer servir Aerial.",
+  "section.quality": "QUALITAT",
+  "section.videos": "VÍDEOS",
+  "quality.4k": "Cada vídeo ocupa aproximadament 600 MB. La imatge és nítida en una pantalla 4K.",
+  "quality.1080p": "Cada vídeo ocupa aproximadament 300 MB. La imatge és menys nítida en una pantalla 4K.",
+  "quality.changed": "Quan feu clic a Aplica, Aerial torna a baixar tots els vídeos triats en aquesta qualitat.",
+  "filter.All": "Tots",
+  "filter.Landscapes": "Paisatges",
+  "filter.Cities": "Ciutats",
+  "filter.Space": "Espai",
+  "filter.Underwater": "Sota l'aigua",
+  "filter.Installed": "Instal·lats",
+  "videos.picked": {
+    "one": "%1 triat",
+    "other": "%1 triats",
+    "many": "%1 triats"
+  },
+  "state.onDisk": "Al disc",
+  "state.downloading": "S'està baixant %1 %",
+  "state.queued": "A la cua",
+  "state.toDownload": "Es baixa en aplicar",
+  "state.toRemove": "S'esborra en aplicar",
+  "action.apply": "Aplica",
+  "action.applySummary": "Vídeos per baixar: %1. Vídeos per esborrar: %2.",
+  "action.revert": "Reverteix",
+  "action.preview": "Previsualitza",
+  "action.prune": "Esborra-ho tot",
+  "action.pruneSure": "Confirma",
+  "action.pruneConfirm": "Feu clic de nou per aturar la baixada i esborrar %1 GB de vídeos.",
+  "hint.keys": "Retorn: tria · e: activa o desactiva · a: aplica · u: reverteix · p: previsualitza"
+}

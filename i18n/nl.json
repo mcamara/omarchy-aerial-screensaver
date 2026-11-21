@@ -1,0 +1,45 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Videolijst laden",
+  "hero.disabled": "Uit. Omarchy toont de ASCII-schermbeveiliging.",
+  "hero.empty": "Er staat geen video op de schijf. Omarchy toont de ASCII-schermbeveiliging.",
+  "hero.ready": {
+    "one": "%1 video op de schijf · %2 GB",
+    "other": "%1 video's op de schijf · %2 GB"
+  },
+  "hero.downloading": "%1 downloaden · %2%",
+  "hero.queued": {
+    "one": "%1 video in de wachtrij",
+    "other": "%1 video's in de wachtrij"
+  },
+  "enable.on": "Aerial start wanneer de computer inactief is. Klik om de ASCII-schermbeveiliging van Omarchy te gebruiken.",
+  "enable.off": "De ASCII-schermbeveiliging van Omarchy start wanneer de computer inactief is. Klik om Aerial te gebruiken.",
+  "section.quality": "KWALITEIT",
+  "section.videos": "VIDEO'S",
+  "quality.4k": "Elke video is ongeveer 600 MB. Het beeld is scherp op een 4K-scherm.",
+  "quality.1080p": "Elke video is ongeveer 300 MB. Het beeld is minder scherp op een 4K-scherm.",
+  "quality.changed": "Wanneer je op Toepassen klikt, downloadt Aerial alle gekozen video's opnieuw in deze kwaliteit.",
+  "filter.All": "Alle",
+  "filter.Landscapes": "Landschappen",
+  "filter.Cities": "Steden",
+  "filter.Space": "Ruimte",
+  "filter.Underwater": "Onderwater",
+  "filter.Installed": "Geïnstalleerd",
+  "videos.picked": {
+    "one": "%1 gekozen",
+    "other": "%1 gekozen"
+  },
+  "state.onDisk": "Op schijf",
+  "state.downloading": "Downloaden %1%",
+  "state.queued": "In de wachtrij",
+  "state.toDownload": "Wordt gedownload bij toepassen",
+  "state.toRemove": "Wordt verwijderd bij toepassen",
+  "action.apply": "Toepassen",
+  "action.applySummary": "Te downloaden video's: %1. Te verwijderen video's: %2.",
+  "action.revert": "Terugzetten",
+  "action.preview": "Voorbeeld",
+  "action.prune": "Alles verwijderen",
+  "action.pruneSure": "Bevestigen",
+  "action.pruneConfirm": "Klik nogmaals om de download te stoppen en %1 GB aan video's te verwijderen.",
+  "hint.keys": "Enter: kiezen · e: aan of uit · a: toepassen · u: terugzetten · p: voorbeeld"
+}

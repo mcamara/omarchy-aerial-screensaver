@@ -1,0 +1,48 @@
+{
+  "title": "Aerial",
+  "hero.loading": "Chargement de la liste des vidéos",
+  "hero.disabled": "Désactivé. Omarchy affiche l'économiseur d'écran ASCII.",
+  "hero.empty": "Aucune vidéo sur le disque. Omarchy affiche l'économiseur d'écran ASCII.",
+  "hero.ready": {
+    "one": "%1 vidéo sur le disque · %2 Go",
+    "other": "%1 vidéos sur le disque · %2 Go",
+    "many": "%1 vidéos sur le disque · %2 Go"
+  },
+  "hero.downloading": "Téléchargement de %1 · %2 %",
+  "hero.queued": {
+    "one": "%1 vidéo en attente",
+    "other": "%1 vidéos en attente",
+    "many": "%1 vidéos en attente"
+  },
+  "enable.on": "Aerial démarre quand l'ordinateur est inactif. Cliquez pour utiliser l'économiseur d'écran ASCII d'Omarchy.",
+  "enable.off": "L'économiseur d'écran ASCII d'Omarchy démarre quand l'ordinateur est inactif. Cliquez pour utiliser Aerial.",
+  "section.quality": "QUALITÉ",
+  "section.videos": "VIDÉOS",
+  "quality.4k": "Chaque vidéo occupe environ 600 Mo. L'image est nette sur un écran 4K.",
+  "quality.1080p": "Chaque vidéo occupe environ 300 Mo. L'image est moins nette sur un écran 4K.",
+  "quality.changed": "Quand vous cliquez sur Appliquer, Aerial télécharge de nouveau toutes les vidéos choisies dans cette qualité.",
+  "filter.All": "Toutes",
+  "filter.Landscapes": "Paysages",
+  "filter.Cities": "Villes",
+  "filter.Space": "Espace",
+  "filter.Underwater": "Sous l'eau",
+  "filter.Installed": "Installées",
+  "videos.picked": {
+    "one": "%1 choisie",
+    "other": "%1 choisies",
+    "many": "%1 choisies"
+  },
+  "state.onDisk": "Sur le disque",
+  "state.downloading": "Téléchargement %1 %",
+  "state.queued": "En attente",
+  "state.toDownload": "Téléchargée à l'application",
+  "state.toRemove": "Supprimée à l'application",
+  "action.apply": "Appliquer",
+  "action.applySummary": "Vidéos à télécharger : %1. Vidéos à supprimer : %2.",
+  "action.revert": "Rétablir",
+  "action.preview": "Aperçu",
+  "action.prune": "Tout supprimer",
+  "action.pruneSure": "Confirmer",
+  "action.pruneConfirm": "Cliquez de nouveau pour arrêter le téléchargement et supprimer %1 Go de vidéos.",
+  "hint.keys": "Entrée : choisir · e : activer ou désactiver · a : appliquer · u : rétablir · p : aperçu"
+}
