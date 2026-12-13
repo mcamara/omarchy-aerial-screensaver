@@ -10,6 +10,9 @@
 #   aerial enable                        Use Aerial as the idle screensaver.
 #   aerial disable                       Use the Omarchy ASCII screensaver as the idle screensaver.
 #   aerial launch                        Start Aerial if it is enabled. The plugin runs this command when the computer is idle.
+#                                        Exit code 75: an app or Stay Awake keeps the screen on. Try again later.
+#   aerial lock-if-playing               Lock the session if Aerial plays. The plugin runs this command after the idle lock time.
+#   aerial stop                          Close Aerial. The plugin runs this command when the session locks.
 #   aerial preview                       Start Aerial now. This command also works when Aerial is disabled.
 #   aerial play                          Start the screensaver that is enabled. The Omarchy menu uses this command.
 
@@ -27,7 +30,6 @@ ENABLED="$CONFIG_DIR/enabled"
 # `aerial enable` writes this file when it sets the Omarchy screensaver-off flag.
 # `aerial disable` clears the flag only when this file exists.
 OWNS_OFF_FLAG="$CONFIG_DIR/owns-screensaver-off"
-SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
 VIDEO_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-aerial/videos"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-aerial"
 MANIFEST="$CACHE_DIR/entries.json"
@@ -39,6 +41,9 @@ PROGRESS="$CACHE_DIR/progress.json"
 LOCK="$CACHE_DIR/sync.lock"
 SYNC_PID="$CACHE_DIR/sync.pid"
 GLYPH="󱄄"
+# The command line of the player. The start of the pattern is necessary.
+# Without it, the pattern also finds an editor or a shell that has the class name in its command line.
+PLAYER='^mpv .*--wayland-app-id=org\.omarchy\.screensaver'
 
 # The picks before the first Apply: landscapes and cities.
 DEFAULT_SHOTS=(
@@ -159,9 +164,8 @@ cmd_state() {
     progress=$(jq -c --argjson have "$have" '. + {have: $have}' "$PROGRESS")
   fi
 
-  local enabled=false idle
+  local enabled=false
   [[ -f $ENABLED ]] && enabled=true
-  idle=$(jq -r '.idle.screensaver // 150 | if type == "number" then . else 150 end' "$SHELL_JSON" 2>/dev/null || echo 150)
 
   local disk=0
   [[ -d $VIDEO_DIR ]] && disk=$(du -sb "$VIDEO_DIR" | cut -f1)
@@ -171,7 +175,6 @@ cmd_state() {
   } | jq -R -s -c \
     --arg quality "$q" \
     --argjson enabled "$enabled" \
-    --argjson idle "${idle:-150}" \
     --arg error "$manifest_error" \
     --argjson running "$running" \
     --argjson progress "$progress" \
@@ -184,7 +187,6 @@ cmd_state() {
       | {
           quality: $quality,
           enabled: $enabled,
-          idleSeconds: $idle,
           error: $error,
           downloading: $running,
           progress: $progress,
@@ -327,12 +329,35 @@ cmd_disable() {
   fi
 }
 
-# Do not start Aerial when the session is locked or when Stay Awake is on.
+# Omarchy starts no idle timers while Stay Awake is on, or while an app keeps the screen on.
+# A browser that plays a video is such an app. Omarchy 4.5 does not report apps.
+idle_blocked() {
+  omarchy-shell idle status 2>/dev/null |
+    jq -e '.stayAwake == true or ((.appInhibitors // []) | length > 0)' >/dev/null 2>&1
+}
+
+session_locked() {
+  [[ $(omarchy-shell lock isLocked 2>/dev/null) == "true" ]]
+}
+
 cmd_launch() {
   [[ -f $ENABLED ]] || exit 0
-  [[ -f $HOME/.local/state/omarchy/indicators/stay-awake ]] && exit 0
-  [[ $(omarchy-shell lock isLocked 2>/dev/null) == "true" ]] && exit 0
+  session_locked && exit 0
+  idle_blocked && exit 75
   exec "$ROOT/bin/aerial-screensaver"
+}
+
+# Hyprland starts its idle time again when a window opens. The player is a window.
+# Thus the Omarchy idle service locks the session too late while Aerial plays.
+cmd_lock_if_playing() {
+  pgrep -f -- "$PLAYER" >/dev/null || exit 0
+  session_locked && exit 0
+  idle_blocked && exit 0
+  exec omarchy-system-lock
+}
+
+cmd_stop() {
+  pkill -f -- "$PLAYER" || true
 }
 
 cmd_play() {
@@ -357,11 +382,13 @@ prune) cmd_prune ;;
 enable) cmd_enable ;;
 disable) cmd_disable ;;
 launch) cmd_launch ;;
+lock-if-playing) cmd_lock_if_playing ;;
+stop) cmd_stop ;;
 preview) exec "$ROOT/bin/aerial-screensaver" force ;;
 status) cmd_status ;;
 play) cmd_play ;;
 *)
-  echo "Usage: aerial [status|state|apply|sync|prune|enable|disable|launch|preview|play]" >&2
+  echo "Usage: aerial [status|state|apply|sync|prune|enable|disable|launch|lock-if-playing|stop|preview|play]" >&2
   exit 1
   ;;
 esac

@@ -2,8 +2,9 @@
 
 # Play the Apple Aerial videos in mpv, in one fullscreen window on each monitor.
 # The plugin runs this script when the computer is idle. `aerial preview` runs it with "force".
-# The window class is org.omarchy.screensaver. Thus the Omarchy window rules,
-# the idle service, and the lock screen use it as the Omarchy screensaver.
+# The window class is org.omarchy.screensaver. Omarchy 4.5 has window rules for this class,
+# and its lock screen closes these windows. Omarchy 4.6 does neither.
+# Thus this script gives its own rules to each window, and the plugin closes the windows at the lock.
 # When no video is on disk, this script starts the Omarchy ASCII screensaver.
 
 ROOT=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)
@@ -17,8 +18,14 @@ if ((${#videos[@]} == 0)) || ! command -v mpv >/dev/null; then
   exec omarchy-launch-screensaver force
 fi
 
-# Stop if a screensaver is already on the screen.
-pgrep -f '[o]rg.omarchy.screensaver' >/dev/null && exit 0
+# The Omarchy 4.5 screensaver is a terminal window with the same class.
+screensaver_window_open() {
+  hyprctl clients -j | jq -e 'any(.[]; .mapped and .class == "org.omarchy.screensaver")' >/dev/null
+}
+
+# Stop if a screensaver is already on the screen. The Omarchy 4.6 screensaver has no window.
+pgrep -f '^mpv .*--wayland-app-id=org\.omarchy\.screensaver|^/usr/lib/omarchy-screensaver/omarchy-screensaver' >/dev/null && exit 0
+screensaver_window_open && exit 0
 
 # The switch in the Aerial panel controls the idle start. "force" ignores the switch.
 if [[ ! -f ${XDG_CONFIG_HOME:-$HOME/.config}/omarchy-aerial/enabled && $1 != "force" ]]; then
@@ -35,8 +42,8 @@ hypr_exec() {
   local command
   printf -v command '%q ' "$@"
 
-  hyprctl dispatch "hl.dsp.exec_cmd([[[workspace $workspace] $command]])" >/dev/null 2>&1 ||
-    hyprctl dispatch exec -- "[workspace $workspace]" bash -lc "$command" >/dev/null
+  hyprctl dispatch "hl.dsp.exec_cmd([[$command]], { workspace = \"$workspace\", float = true, fullscreen = true, animation = \"slide\" })" >/dev/null 2>&1 ||
+    hyprctl dispatch exec -- "[workspace $workspace; float; fullscreen; animation slide]" bash -lc "$command" >/dev/null
 }
 
 SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
@@ -45,7 +52,7 @@ SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 # Thus the script cannot miss the openwindow event of a window that opens quickly.
 exec {events}< <(socat -U - "UNIX-CONNECT:$SOCKET")
 
-# The Omarchy window rule makes the screensaver fullscreen.
+# The window rule makes the screensaver fullscreen.
 # But the rule fails when a shell panel has the keyboard focus, as with the Preview button.
 # Thus this function sets fullscreen on each window directly.
 wait_for_screensaver_window() {
@@ -62,6 +69,8 @@ wait_for_screensaver_window() {
   done
 }
 
+# mpv usually tells the compositor to ignore the idle time while a video plays.
+# Then the session never locks. Thus --stop-screensaver=no is necessary.
 while read -r m special; do
   hypr_focus_monitor "$m"
   # When a special workspace (for example, the scratchpad) is open, use that workspace.
@@ -71,7 +80,7 @@ while read -r m special; do
   hypr_exec mpv --no-config \
     --wayland-app-id=org.omarchy.screensaver --title=Aerial \
     --fs-screen-name="$m" \
-    --no-audio --hwdec=auto-safe \
+    --no-audio --hwdec=auto-safe --stop-screensaver=no \
     --shuffle --loop-playlist=inf \
     --osc=no --osd-level=0 --cursor-autohide=always \
     --no-input-default-bindings --input-conf="$ROOT/mpv/input.conf" \
@@ -88,9 +97,8 @@ hypr_focus_monitor "$focused"
 # When a special workspace becomes empty, Hyprland moves the focus to its monitor.
 # Thus the last screensaver window to close takes the focus with it.
 # When all screensaver windows are closed, give the focus back to the monitor that had it.
-# The class name goes through the environment, because pgrep and pkill would match it in argv.
 (
-  while hyprctl clients -j | SCREENSAVER=org.omarchy.screensaver jq -e 'any(.[]; .mapped and .class == env.SCREENSAVER)' >/dev/null; do
+  while screensaver_window_open; do
     IFS= read -r -u "$events" line || exit
   done
   hypr_focus_monitor "$focused"

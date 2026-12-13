@@ -15,8 +15,8 @@ Panel {
   readonly property string checkGlyph: "󰄬"
   readonly property var categories: ["All", "Landscapes", "Cities", "Space", "Underwater", "Installed"]
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
@@ -61,12 +61,12 @@ Panel {
     if (!aerial.loaded) return strings.t("hero.loading")
     if (aerial.downloading && aerial.progress)
       return strings.t("hero.downloading").arg(aerial.progress.name).arg(aerial.progressPercent)
-        + " · " + strings.tn("hero.queued", aerial.queuedCount).arg(I18n.formatNumber(aerial.queuedCount))
+        + " · " + strings.tn("hero.queued", aerial.queuedCount).arg(Commons.I18n.formatNumber(aerial.queuedCount))
     if (!aerial.enabled) return strings.t("hero.disabled")
     if (aerial.onDiskCount === 0) return strings.t("hero.empty")
     return strings.tn("hero.ready", aerial.onDiskCount)
-      .arg(I18n.formatNumber(aerial.onDiskCount))
-      .arg(I18n.formatNumber(aerial.diskBytes / 1073741824, 1))
+      .arg(Commons.I18n.formatNumber(aerial.onDiskCount))
+      .arg(Commons.I18n.formatNumber(aerial.diskBytes / 1073741824, 1))
   }
 
   readonly property var cursorRows: {
@@ -213,9 +213,14 @@ Panel {
     Qt.callLater(function () { keyCatcher.forceActiveFocus() })
   }
 
+  // Omarchy 4.6 closes only its own screensaver when the session locks. Thus Aerial must close itself.
+  // Omarchy 4.5 does not have this property. There, the lock screen closes Aerial.
+  readonly property bool sessionLocked: !!bar && bar.sessionLocked === true
+  onSessionLockedChanged: if (sessionLocked) aerial.stop()
+
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
-  Service {
+  AerialState {
     id: aerial
     active: root.opened
     onStateLoaded: {
@@ -362,7 +367,7 @@ Panel {
 
             PanelSectionHeader {
               text: strings.t("section.videos") + " · "
-                + strings.tn("videos.picked", root.localPickedCount).arg(I18n.formatNumber(root.localPickedCount)).toUpperCase()
+                + strings.tn("videos.picked", root.localPickedCount).arg(Commons.I18n.formatNumber(root.localPickedCount)).toUpperCase()
               foreground: root.foreground
               fontFamily: root.fontFamily
             }
@@ -412,7 +417,7 @@ Panel {
           textFormat: Text.PlainText
           width: parent.width
           text: root.pruneArmed
-            ? strings.t("action.pruneConfirm").arg(I18n.formatNumber(aerial.diskBytes / 1073741824, 1))
+            ? strings.t("action.pruneConfirm").arg(Commons.I18n.formatNumber(aerial.diskBytes / 1073741824, 1))
             : root.dirty
               ? strings.t("action.applySummary").arg(root.downloadCount).arg(root.removeCount)
               : strings.t("hint.keys")

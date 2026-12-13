@@ -12,7 +12,7 @@ local function dismiss()
   -- Close the screensaver on all monitors.
   mp.command_native({
     name = "subprocess",
-    args = { "pkill", "-f", "[o]rg.omarchy.screensaver" },
+    args = { "pkill", "-f", "--", "^mpv .*--wayland-app-id=org\\.omarchy\\.screensaver" },
     playback_only = false,
     detach = true,
   })

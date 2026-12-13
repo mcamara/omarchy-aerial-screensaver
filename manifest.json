@@ -7,9 +7,11 @@
   "license": "MIT",
   "description": "Apple Aerial videos as the Omarchy screensaver. Pick the videos and the quality in the bar. Aerial downloads them in the background.",
   "kinds": [
+    "service",
     "bar-widget"
   ],
   "entryPoints": {
+    "service": "Service.qml",
     "barWidget": "Panel.qml"
   },
   "barWidget": {
