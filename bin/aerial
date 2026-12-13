@@ -73,13 +73,32 @@ fetch_manifest() {
     return 0
   fi
 
-  local tmp
-  tmp=$(mktemp -d "$CACHE_DIR/manifest.XXXXXX")
-  if curl -fsS --cacert "$CA" --max-time 120 -o "$tmp/resources.tar" "$MANIFEST_URL" &&
-    tar -xf "$tmp/resources.tar" -C "$tmp" entries.json "$STRINGS_IN_TAR" &&
-    jq -e '.assets | length > 0' "$tmp/entries.json" >/dev/null; then
-    mv "$tmp/entries.json" "$MANIFEST"
-    python3 -I -c '
+  # Delete the folders of downloads that stopped before the end.
+  find "$CACHE_DIR" -maxdepth 1 -type d -name 'manifest.*' -mmin +60 -exec rm -rf {} +
+
+  download_manifest && return 0
+
+  if [[ ! -s $MANIFEST ]]; then
+    echo "aerial: Aerial cannot download the video list from Apple." >&2
+    return 1
+  fi
+  # Use the old list. This date makes Aerial try again after one day, and not at each call.
+  touch -d "$MANIFEST_MAX_AGE_DAYS days ago" "$MANIFEST"
+}
+
+# This function runs in a subshell. Thus the trap deletes the temporary folder in all cases.
+download_manifest() (
+  tmp=$(mktemp -d "$CACHE_DIR/manifest.XXXXXX") || exit 1
+  trap 'rm -rf "$tmp"' EXIT
+
+  curl -fsS --cacert "$CA" --max-time 120 --max-filesize 20971520 \
+    -o "$tmp/resources.tar" "$MANIFEST_URL" || exit 1
+  # With -m, the files get the current date. The dates in the archive are from 2022,
+  # and fetch_manifest uses the file date as the age of the list.
+  tar -xmf "$tmp/resources.tar" -C "$tmp" entries.json "$STRINGS_IN_TAR" || exit 1
+  jq -e '.assets | length > 0' "$tmp/entries.json" >/dev/null || exit 1
+
+  python3 -I -c '
 import json, plistlib, re, sys
 manifest = json.load(open(sys.argv[1]))
 strings = plistlib.load(open(sys.argv[2], "rb"))
@@ -94,14 +113,10 @@ for asset in manifest.get("assets", []):
         if isinstance(text, str) and str(second).isdigit():
             points.append([int(second), " ".join(text.split())[:120]])
     out[shot] = {"name": str(asset.get("accessibilityLabel", ""))[:80], "poi": sorted(points)}
-json.dump(out, sys.stdout)' "$MANIFEST" "$tmp/$STRINGS_IN_TAR" >"$POI" || echo '{}' >"$POI"
-  elif [[ ! -s $MANIFEST ]]; then
-    rm -rf "$tmp"
-    echo "aerial: Aerial cannot download the video list from Apple." >&2
-    return 1
-  fi
-  rm -rf "$tmp"
-}
+json.dump(out, sys.stdout)' "$tmp/entries.json" "$tmp/$STRINGS_IN_TAR" >"$tmp/poi.json" || echo '{}' >"$tmp/poi.json"
+
+  mv "$tmp/poi.json" "$POI" && mv "$tmp/entries.json" "$MANIFEST"
+)
 
 # Write one row for each video, sorted by category and name.
 # The columns are: shot ID, category, name, and the URL for the quality.
