@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mcamara.aerial-screensaver",
   "name": "Aerial Screensaver",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Marc Camara",
   "license": "MIT",
   "description": "Apple Aerial videos as the Omarchy screensaver. Pick the videos and the quality in the bar. Aerial downloads them in the background.",

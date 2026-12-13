@@ -29,7 +29,7 @@
 
 ## Requirements
 
-- Omarchy with the Lua configuration of Hyprland.
+- Omarchy 4.6 or later. Omarchy 4.5 can also work, but version 1.0.0 was tested only on Omarchy 4.6.1.
 - `mpv`, `jq`, `socat`, `curl`, and `python`. `setup` installs the packages that are missing.
 - An internet connection to `sylvan.apple.com` for the video list and the videos. Aerial connects only when the cache is older than 30 days, or when you click Apply.
 - A GPU that decodes HEVC. On a Radeon 890M, a 4K video used approximately 3% CPU and 22% GPU. In the same test, the Omarchy ASCII screensaver used more CPU and approximately 45% GPU.
@@ -39,14 +39,16 @@
 The Omarchy idle service starts `omarchy-launch-screensaver` from a login shell. That shell puts the Omarchy commands first in `PATH`, so a plugin cannot replace the command. Thus the switch uses the Omarchy `screensaver-off` flag:
 
 1. `aerial enable` sets the flag. The Omarchy idle service continues to run its timers, and the lock timer still works. But the idle service starts no screensaver.
-2. The plugin has its own idle monitor with the same `idle.screensaver` timeout. The monitor runs `aerial launch`.
-3. `aerial launch` starts mpv, but not when the session is locked or when Stay Awake is on.
-4. The mpv window has the class `org.omarchy.screensaver`. Thus the Omarchy window rules put it on a special workspace, the idle service tracks it, and the lock screen closes it.
-5. `aerial disable` clears the flag, but only if `aerial enable` set it.
+2. The plugin has a background service with its own idle monitor, which uses the same `idle.screensaver` timeout. The shell runs one copy of the service for all monitors. The service runs `aerial launch`.
+3. `aerial launch` starts mpv, but not when the session is locked. When Stay Awake is on, or when an app keeps the screen on, the service tries again every 15 seconds.
+4. mpv opens one fullscreen window on each monitor, on a special workspace. `aerial-screensaver` gives the window rules to Hyprland, because Omarchy 4.6 has no rules for these windows.
+5. The session locks after the `idle.lock` timeout, also while Aerial plays. Hyprland starts its idle time again when a window opens, so the Omarchy idle service alone would lock too late. Thus the plugin service also watches the `idle.lock` timeout and runs `aerial lock-if-playing`. Stay Awake, and an app that keeps the screen on, prevent this lock.
+6. When the session locks, the widget in the bar closes Aerial.
+7. `aerial disable` clears the flag, but only if `aerial enable` set it.
 
-The idle monitor is part of the bar widget. Thus the widget must stay in the bar. The tray drawer is part of the bar, and the widget continues to run while the drawer is closed.
+Keep the widget in the bar, because it closes Aerial at the lock. The tray drawer is part of the bar, and the widget continues to run while the drawer is closed.
 
-The panel reads the state from `aerial state` every 30 seconds. It reads every 5 seconds during a download, and every 1.5 seconds while the panel is open. Each read uses approximately 80 ms of CPU.
+The panel reads the state from `aerial state` every 1.5 seconds while it is open, and every 5 seconds during a download. At other times, the plugin reads no state.
 
 The videos come from `sylvan.apple.com`. The certificate of that server comes from Apple's own root CA, which is not in the system trust store. `certs/apple-root-ca.pem` holds that root, with the SHA-256 fingerprint `B0:B1:73:0E:CB:C7:FF:45:05:14:2C:49:F1:29:5E:6E:DA:6B:CA:ED:7E:2C:68:C5:BE:91:B5:A1:10:01:F0:24`. Thus curl checks the TLS certificate. Aerial never uses `curl -k`.
 
@@ -116,6 +118,7 @@ aerial apply <4k|1080p> [shot...]    Save the quality and the picks. Then start 
 aerial sync                          Download the picked videos that are not on disk. Delete the videos that are not picked.
 aerial prune                         Stop the download. Remove all picks. Delete all videos.
 aerial enable | disable              Turn Aerial on or off.
+aerial stop                          Close Aerial.
 aerial preview                       Start Aerial now. This command also works when Aerial is off.
 aerial play                          Start the screensaver that is enabled.
 ```
@@ -129,6 +132,8 @@ aerial play                          Start the screensaver that is enabled.
 | `~/.cache/omarchy-aerial/` | Apple's manifest, `poi.json` (the places for each video), the download progress |
 
 ## Development
+
+`tests/aerial.sh` tests the `aerial` command. It uses a temporary home and stub commands. Thus it does not use the network or change your settings.
 
 `omarchy plugin add` makes a git clone of this repository. The shell does not watch a plugin folder through a symlink. Thus, to test a change from a local clone:
 
